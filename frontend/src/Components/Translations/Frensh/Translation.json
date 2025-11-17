@@ -1,0 +1,162 @@
+{
+  "buy_home": {
+    "en": "Buy a Home",
+    "fr": "Acheter une maison"
+  },
+  "home_description": {
+    "en": "Discover your perfect home with our comprehensive listings and expert advice.",
+    "fr": "Découvrez votre maison parfaite avec nos annonces complètes et nos conseils d'experts."
+  },
+  "browse_homes": {
+    "en": "Browse Homes",
+    "fr": "Parcourir les maisons"
+  },
+  "sell_home": {
+    "en": "Sell a Home",
+    "fr": "Vendre une maison"
+  },
+  "sell_home_description": {
+    "en": "Boost your sale with our expertise for a smooth journey towards your goals.",
+    "fr": "Boostez votre vente avec notre expertise pour une navigation fluide vers vos objectifs."
+  },
+  "application_form": {
+    "en": "Application Form",
+    "fr": "Formulaire de candidature"
+  },
+  "rent_home": {
+    "en": "Rent a Home",
+    "fr": "Louer une maison"
+  },
+  "rent_home_description": {
+    "en": "Find your ideal home easily with our curated listings and personalized support.",
+    "fr": "Trouvez votre maison idéale facilement avec nos annonces sélectionnées et notre soutien personnalisé."
+  },
+  "find_rentals": {
+    "en": "Find Rentals",
+    "fr": "Trouver des locations"
+  },
+  "buy_vehicle": {
+    "en": "Buy a Vehicle",
+    "fr": "Acheter un véhicule"
+  },
+  "vehicle_description": {
+    "en": "Discover your ideal vehicle in our diverse collection, from family cars to luxury sports models. With expert advice and personalized support, enjoy a seamless purchasing experience.",
+    "fr": "Découvrez votre véhicule idéal dans notre collection diversifiée, allant des voitures familiales aux modèles de sport de luxe. Avec des conseils d'experts et un soutien personnalisé, profitez d'une expérience d'achat sans faille."
+  },
+  "browse_vehicles": {
+    "en": "Browse Vehicles",
+    "fr": "Parcourir les véhicules"
+  },
+  "sell_vehicle": {
+    "en": "Sell a Vehicle",
+    "fr": "Vendre un véhicule"
+  },
+  "sell_vehicle_description": {
+    "en": "Maximize your vehicle's selling price with our expertise and buyer network. We streamline the sale for a smooth experience, connecting you with serious buyers for the best offer.",
+    "fr": "Maximisez le prix de vente de votre véhicule avec notre expertise et notre réseau d'acheteurs. Nous simplifions la vente pour une expérience fluide, en vous connectant avec des acheteurs sérieux pour la meilleure offre."
+  },
+  "rent_vehicle": {
+    "en": "Rent a Vehicle",
+    "fr": "Louer un véhicule"
+  },
+  "rent_vehicle_description": {
+    "en": "Discover the perfect vehicle for every occasion with our extensive selection of rental vehicles. Enjoy a free trial ensuring your choice meets all your needs with our hassle-free personalized service.",
+    "fr": "Découvrez le véhicule parfait pour chaque occasion avec notre vaste sélection de véhicules de location. Profitez d'un essai gratuit, assurant que votre choix réponde à tous vos besoins avec notre service personnalisé sans tracas."
+  },
+  "vehicle_property_types": {
+    "en": "Vehicle Property Types",
+    "fr": "Types de Propriétés Véhicule"
+  },
+  "property_types_description": {
+    "en": "From cozy apartments to luxury villas, find your ideal property for living or investment.",
+    "fr": "Des appartements confortables aux villas de luxe, trouvez votre propriété idéale pour vivre ou investir."
+  },
+  "cars": {
+    "en": "Cars",
+    "fr": "Voitures"
+  },
+  "moto": {
+    "en": "Motorcycle",
+    "fr": "Moto"
+  },
+  "truck": {
+    "en": "Truck",
+    "fr": "Camion"
+  },
+  "other": {
+    "en": "Other",
+    "fr": "Autre"
+  },
+  "property_types": {
+    "en": "Property Types",
+    "fr": "Types de Propriétés"
+  },
+  "apartment": {
+    "en": "Apartment",
+    "fr": "Appartement"
+  },
+  "villa": {
+    "en": "Villa",
+    "fr": "Villa"
+  },
+  "office": {
+    "en": "Office",
+    "fr": "Bureau"
+  },
+  "building": {
+    "en": "Building",
+    "fr": "Bâtiment"
+  },
+  "shop": {
+    "en": "Shop",
+    "fr": "Magasin"
+  },
+  "discover_choose_vehicles": {
+    "en": "Discover and Choose: Our Selection of Vehicles for Sale and Rent",
+    "fr": "Découvrez et Choisissez : Notre Sélection de Véhicules à Vendre et à Louer"
+  },
+  "vehicles": {
+    "en": "Vehicles",
+    "fr": "Véhicules"
+  },
+  "real_estate": {
+    "en": "Real Estate",
+    "fr": "Immobilier"
+  },
+  "explore_properties": {
+    "en": "Explore Our Properties: Homes for Sale and Rent",
+    "fr": "Explorez Nos Propriétés : Maisons à Vendre et à Louer"
+  },
+  "your_gateway_to_homeownership": {
+    "en": "Explorez votre prochain domicile",
+    "fr": "Votre Passerelle vers la Propriété"
+  },
+  "discover_properties": {
+    "en": "Discover Properties that Fit Your Vision",
+    "fr": "Découvrez les Propriétés qui Correspondent à Votre Vision"
+  },
+  "find_a_perfect_home": {
+    "en": "Find a perfect home to live with your family",
+    "fr": "Trouvez une maison parfaite pour vivre avec votre famille"
+  },
+  "real_estate_description": {
+    "en": "Whether you're looking to buy a new home, rent a cozy apartment, or sell your property, we offer personalized solutions to guide you through your real estate journey. Find the perfect space that reflects who you are.",
+    "fr": "Que vous souhaitiez acheter une nouvelle maison, louer un appartement confortable ou vendre votre propriété, nous vous proposons des solutions personnalisées pour vous accompagner dans votre parcours immobilier. Trouvez l'espace parfait qui vous ressemble."
+  },
+  "get_started_real_estate": {
+    "en": "Get Started",
+    "fr": "Commencer"
+  },
+  "find_your_ideal_car": {
+    "en": "Find your ideal car experience",
+    "fr": "Trouvez votre expérience automobile idéale"
+  },
+  "automotive_description": {
+    "en": "Whether you're looking to buy a new car, rent a vehicle for your next adventure, or sell your current vehicle, we have what you need. Explore our wide range of automotive options tailored to your lifestyle and needs.",
+    "fr": "Que vous cherchiez à acheter une nouvelle voiture, à louer un véhicule pour votre prochaine aventure ou à vendre votre véhicule actuel, nous avons ce qu'il vous faut. Explorez notre large gamme d'options automobiles adaptées à votre style de vie et à vos besoins."
+  },
+  "get_started_automotive": {
+    "en": "Get Started",
+    "fr": "Commencer"
+  }
+}
