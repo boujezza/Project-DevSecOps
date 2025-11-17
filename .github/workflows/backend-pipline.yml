@@ -1,0 +1,256 @@
+name: Pipeline CI/CD Backend-api
+
+on:
+  push:
+    branches:
+      - DevSecOps-Dali
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-pipline.yml'
+ 
+env:
+  BUILD_NUMBER: ${{ github.run_number }}  
+  IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/backend-api:${{ github.run_number }}
+  Backend-PORT: 5000 
+
+jobs:
+  unit-test-job:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies in the backend folder
+        run: |
+          cd backend
+          npm install
+    #     npm test
+  sonarqube:
+    runs-on: ubuntu-latest
+    needs: unit-test-job
+    steps:
+      - name: Clone Source Code
+        uses: actions/checkout@v4
+        with:
+         # Disabling shallow clones is recommended for improving the relevancy of reporting
+          fetch-depth: 0
+           
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: |
+         cd backend
+         npm install
+ #        # npm test --coverage   #  code coverage reports
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@master
+        env:
+         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+# =================================================================================
+# -------STAGE2----------OWASP-Dependency-Check & TRIVY IMAGE SECURITY-----------------------
+# ======================================================================================
+  OWASP-Dependency-Check:
+    runs-on: ubuntu-latest
+    needs: [unit-test-job, sonarqube]
+    steps:
+      - name: Clone Source Code
+        uses: actions/checkout@v4
+
+      - name: Run OWASP Dependency-Check on backend
+        uses: dependency-check/Dependency-Check_Action@main
+        id: DepCheck
+        with:
+          project: 'backend-api'
+          scan: 'backend'
+          format: 'HTML'
+          out: 'backend/reports-${{ github.run_number }}' 
+          args: >
+            --enableExperimental
+            --nodeAuditSkipDevDependencies
+
+      # ---------------- Upload Reports ----------------
+      - name: Upload All dependency-check Reports
+        uses: actions/upload-artifact@v4
+      #  if: always()
+        with:
+          name: dependency-check-Reports-${{ github.run_number }}
+          path: |
+            backend/reports-${{ github.run_number }}
+#            frontend/reports
+
+  trivy-image-security-scan:
+    runs-on: ubuntu-latest
+    needs: [unit-test-job, sonarqube]
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: build  Docker image for vulnerability scan
+        run: docker build -t ${{ env.IMAGE_NAME }} ./backend
+#          trivy image ${{ env.IMAGE_NAME }}
+
+      - name: Run Trivy Scan
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ${{ env.IMAGE_NAME }}
+          format: 'table'
+          exit-code: '0' #//#exit-code: '1'  # Fail on any finding, exit with a non-zero code else fail
+          severity: 'CRITICAL,HIGH'
+     
+#=====================================================================
+#===================STAGE 3: RUNTIME SECURITY===================================
+#==============================SCAN & LYNIS=======================================
+  RUNTIME-SCAN-job:
+    runs-on: ubuntu-latest
+    needs: [OWASP-Dependency-Check, trivy-image-security-scan]
+    steps:
+      - name: Clone Source Code
+        uses: actions/checkout@v4
+#      ---------------- Backend ----------------
+      - name: Start Backend API
+        run: |
+          cd backend
+          npm install
+          npm start &   # Run in background
+      - name: Run Nikto Scan backend
+        run: |
+          mkdir -p backend/reports-${{ github.run_number }}
+          chmod 777 backend/reports-${{ github.run_number }}
+          docker run --rm -v ${GITHUB_WORKSPACE}/backend/reports-${{ github.run_number }}:/tmp ghcr.io/sullo/nikto:latest \
+            -h http://localhost:${{ env.Backend-PORT }} \
+            -o /tmp/nikto_backend.html
+            
+# ---------------- Upload Reports ----------------
+      - name: Upload All Security Reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nikto-report-${{ github.run_number }}
+          path: backend/reports-${{ github.run_number }}
+
+  lynis-scan:
+    runs-on: ubuntu-latest
+    needs: deploy-job
+    steps:
+      - name: 🖥️ Run Lynis Scan
+        run: |
+          sshpass -p '${{ secrets.VPS_PASSWORD }}' ssh -o StrictHostKeyChecking=no \
+            ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }} \
+            "sudo lynis audit system --quick --no-colors"
+            
+      - name: 📥 Download Lynis Report
+        run: |
+          sshpass -p '${{ secrets.VPS_PASSWORD }}' ssh -o StrictHostKeyChecking=no \
+            ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }} \
+            "sudo cat /var/log/lynis-report.dat" > lynis-report-${{ github.run_number }}.dat
+      # ---------------- Upload Reports ----------------
+      - name: Upload All Security Reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lynis-report-${{ github.run_number }}
+          path: lynis-report-${{ github.run_number }}.dat
+
+# =============================================================================
+# =========STAGE 4: BUILD & Push======================
+# =============================================================================
+  build-and-push-job:
+    runs-on: ubuntu-latest
+    needs: RUNTIME-SCAN-job
+    steps:
+      - name: Clone Source Code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t ${{ env.IMAGE_NAME }} ./backend  # Specify backend directory for Docker build
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push Docker image
+        run: docker push ${{ env.IMAGE_NAME }}
+
+# =============================================================================
+# =========STAGE 5: DEPLOY======================
+# =============================================================================
+  deploy-job:
+    runs-on: ubuntu-latest
+    needs: build-and-push-job
+    steps:
+      - name: Connect to the VPS using SSH
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          script: |
+            # Create Docker network if it doesn't exist
+            sudo docker network inspect backend-api-net || sudo docker network create backend-api-net
+
+            # Backup current image if running
+            if sudo docker ps -a --format '{{.Names}}' | grep -q 'backend-api'; then
+              current_image=$(sudo docker inspect backend-api --format='{{.Config.Image}}')
+              echo "Tagging current image ($current_image) as backup"
+              sudo docker tag $current_image backend-api:backup-${{ github.run_number }}
+            fi
+
+            # Pull the latest Docker image
+            sudo docker pull ${{ env.IMAGE_NAME }}
+
+            # Remove the old container if it exists
+            sudo docker ps -q --filter name=backend-api | grep -q . && sudo docker rm -f backend-api || echo "No existing container to remove"
+
+            # Run the new container with environment variables
+            sudo docker run -d -p ${{ env.Backend-PORT }}:${{ env.Backend-PORT }} --name backend-api --network backend-api-net --env-file .env.prod --restart always ${{ env.IMAGE_NAME }}
+
+            # Shows running containers
+            sudo docker ps
+
+            # Clean up unused images
+            #sudo docker image prune -f
+
+
+#            #----lynis----##
+#            echo "=== Step 7: Run Lynis audit ==="
+#            sudo /usr/local/bin/lynis_audit.sh
+#
+#            echo "=== Step 8: Display last lines of Lynis report ==="
+#            sudo tail -n 20 /var/log/lynis-report.dat
+
+  # lynis-report-job:
+  #   runs-on: ubuntu-latest
+  #   needs: deploy-job
+  #   steps:
+  #     - name: 📥 Download Lynis Report from VPS
+  #       uses: appleboy/scp-action@master
+  #       with:
+  #         host: ${{ secrets.VPS_HOST }}
+  #         username: ${{ secrets.VPS_USERNAME }}
+  #         password: ${{ secrets.VPS_PASSWORD }}
+  #         source: /var/log/lynis-report.dat
+  #         target: ./lynis-report-${{ github.run_number }}.dat
+
+  #     - name: 📤 Upload Lynis Report Artifact
+  #       uses: actions/upload-artifact@v4
+  #       with:
+  #         name: lynis-report-${{ github.run_number }}
+  #         path: ./lynis-report-${{ github.run_number }}.dat
+
+
+
+
+
+
+
