@@ -42,3 +42,4 @@ backend/nginx.conf
 backend/docker-compose.yml
 devops-scripts/.github
 sonar-project.properties
+sonar-project.properties

@@ -1,4 +1,4 @@
-# Lahbazi Project
+# DevSecOps Project
 
 A full-stack web application built with modern technologies, featuring a React frontend and Node.js/TypeScript backend. The project emphasizes robust DevSecOps practices, including automated CI/CD pipelines, security scanning, containerization with Docker, infrastructure provisioning via Ansible, and monitoring.
 
